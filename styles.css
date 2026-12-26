@@ -7,7 +7,7 @@
 
   /* стекло */
   --glass-blur: 22px;
-  --glass-blur-heavy: 42px;
+  --glass-blur-heavy: 34px;
   --glass-sat: 1.8;
   --glass-bright: 1.08;
 
@@ -82,7 +82,7 @@ body::after {
 }
 .lg-pb > i {
   position: absolute;
-  left: 0; right: 0;
+  inset: 0;
   display: block;
 }
 .lg-pb-bottom {
@@ -92,6 +92,12 @@ body::after {
   height: 130px;
   z-index: 35;
   pointer-events: none;
+  background: linear-gradient(to top, rgba(5, 7, 10, 0.78) 0%, rgba(5, 7, 10, 0.42) 45%, rgba(5, 7, 10, 0) 100%);
+}
+.lg-pb-bottom > i {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
 /* ---------- Сцена за стеклом: живые цветовые поля ---------- */
@@ -137,8 +143,10 @@ body::after {
 .topbar {
   position: sticky; top: 0; z-index: 30;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
-  background: rgba(8, 10, 14, 0.22);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+}
+.topbar .lg-pb {
+  background: linear-gradient(to bottom, rgba(8, 10, 14, 0.82) 0%, rgba(8, 10, 14, 0.55) 62%, rgba(8, 10, 14, 0) 100%);
 }
 .topbar > :not(.lg-pb) { position: relative; z-index: 1; }
 .brand { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
@@ -544,6 +552,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 
 /* ---------- Навигация: плавающая стеклянная таблетка ---------- */
 .tabbar {
+  --glass-blur-heavy: 28px;
   position: fixed; z-index: 40;
   left: 50%; transform: translateX(-50%);
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
