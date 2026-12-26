@@ -1,0 +1,578 @@
+/* ============================================================
+   NORD PHARMA — панель администратора
+   Тёмное стекло в стиле styles.css. Без размытия фона.
+   ============================================================ */
+
+.adm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--fg, #f4f6f9);
+}
+
+/* ---------- Шапка ---------- */
+.adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.adm-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--fg, #f4f6f9);
+}
+.adm-badge {
+  flex-shrink: 0;
+  max-width: 62%;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Сегмент-контрол ---------- */
+.adm-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.adm-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint, rgba(238, 242, 247, 0.38));
+  white-space: nowrap;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  transition: color 0.2s, background 0.25s, box-shadow 0.25s, transform 0.15s var(--ease, ease);
+}
+.adm-tab:active { transform: scale(0.97); }
+.adm-tab.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.adm-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.adm-tab.active .adm-count {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Тело ---------- */
+.adm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.adm-empty {
+  text-align: center;
+  padding: 30px 18px;
+  border-radius: var(--r-lg, 26px);
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+.adm-empty p {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg, #f4f6f9);
+}
+.adm-empty .adm-dim {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint, rgba(238, 242, 247, 0.38));
+}
+
+/* ---------- Заказы ---------- */
+.adm-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-order {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 13px;
+  border-radius: var(--r-lg, 26px);
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+}
+.adm-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+.adm-order-title {
+  flex: 1 1 110px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.adm-order-title b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--fg, #f4f6f9);
+}
+.adm-order-date {
+  font-size: 12px;
+  color: var(--faint, rgba(238, 242, 247, 0.38));
+}
+
+/* Статус: select + цветовая кодировка */
+.adm-status {
+  flex: 1 1 150px;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 7px 32px 7px 12px;
+  font: inherit;
+  font-size: 16px; /* 16px — без авто-зума на iOS */
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fg, #f4f6f9);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.75 6 6.25l4.5-4.5' fill='none' stroke='%23aab3c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 11px 7px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.adm-status:focus {
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.adm-status option {
+  background-color: #12151b;
+  color: #f4f6f9;
+}
+.adm-status[data-status="Обрабатывается"] {
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  border-color: rgba(238, 242, 247, 0.28);
+}
+.adm-status[data-status="Принят"] {
+  color: var(--accent, #0a84ff);
+  border-color: rgba(10, 132, 255, 0.55);
+}
+.adm-status[data-status="Готов"] {
+  color: var(--low, #ff9f0a);
+  border-color: rgba(255, 159, 10, 0.55);
+}
+.adm-status[data-status="Доставлен"] {
+  color: var(--ok, #30d158);
+  border-color: rgba(48, 209, 88, 0.55);
+}
+.adm-status[data-status="Отменён"] {
+  color: var(--out, #ff453a);
+  border-color: rgba(255, 69, 58, 0.55);
+}
+
+/* Покупатель */
+.adm-customer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: var(--r-md, 18px);
+  background: rgba(255, 255, 255, 0.045);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.adm-cust-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.adm-cust-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg, #f4f6f9);
+  overflow-wrap: anywhere;
+}
+.adm-cust-phone {
+  font-size: 13px;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.adm-cust-line {
+  color: var(--fg, #f4f6f9);
+  overflow-wrap: anywhere;
+}
+.adm-cust-line span {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint, rgba(238, 242, 247, 0.38));
+}
+.adm-cust-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.adm-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+
+/* Позиции */
+.adm-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+.adm-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding-left: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+}
+.adm-item::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+.adm-item-name {
+  color: var(--fg, #f4f6f9);
+  overflow-wrap: anywhere;
+}
+.adm-item-calc {
+  white-space: nowrap;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Итог */
+.adm-order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.adm-delivery {
+  font-size: 12.5px;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  overflow-wrap: anywhere;
+}
+.adm-total {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--fg, #f4f6f9);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Товары ---------- */
+.adm-search { display: flex; }
+.adm-search-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 16px; /* 16px — без авто-зума на iOS */
+  color: var(--fg, #f4f6f9);
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.adm-search-input::placeholder { color: var(--faint, rgba(238, 242, 247, 0.38)); }
+.adm-search-input:focus {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(10, 132, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+#adm-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.adm-products {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-product {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 14px 14px;
+  border-radius: var(--r-md, 18px);
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.10), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  transition: opacity 0.2s;
+}
+.adm-product.is-hidden { opacity: 0.62; }
+.adm-product-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.adm-product-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--fg, #f4f6f9);
+  overflow-wrap: anywhere;
+}
+.adm-product-spec {
+  font-size: 12px;
+  color: var(--faint, rgba(238, 242, 247, 0.38));
+  overflow-wrap: anywhere;
+}
+
+.adm-product-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.adm-field > span {
+  padding-left: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adm-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 16px; /* 16px — без авто-зума на iOS */
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fg, #f4f6f9);
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.adm-input:focus {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(10, 132, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.adm-input.invalid {
+  border-color: rgba(255, 69, 58, 0.75);
+  box-shadow: 0 0 0 3px rgba(255, 69, 58, 0.16);
+}
+
+.adm-toggles {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.adm-toggle {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim, rgba(238, 242, 247, 0.62));
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease, ease);
+}
+.adm-toggle:active { transform: scale(0.97); }
+.adm-toggle.active {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.10));
+  border-color: rgba(255, 255, 255, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.adm-toggle[data-toggle="featured"].active {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(10, 132, 255, 0.88), rgba(10, 124, 255, 0.64));
+  border-color: rgba(10, 132, 255, 0.78);
+  box-shadow: 0 6px 16px rgba(10, 132, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.adm-toggle[data-toggle="hidden"].active {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 69, 58, 0.82), rgba(215, 50, 40, 0.64));
+  border-color: rgba(255, 69, 58, 0.72);
+  box-shadow: 0 6px 16px rgba(255, 69, 58, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- Действия ---------- */
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+.adm-action {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--fg, #f4f6f9);
+  background: rgba(255, 255, 255, 0.07);
+  border: 0.5px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--r-md, 18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s var(--ease, ease);
+}
+.adm-action:active {
+  transform: scale(0.975);
+  background: rgba(255, 255, 255, 0.13);
+}
+.adm-action.danger {
+  color: var(--out, #ff453a);
+  border-color: rgba(255, 69, 58, 0.32);
+}
+.adm-action.danger:active { background: rgba(255, 69, 58, 0.14); }
+
+/* ---------- Фокус с клавиатуры ---------- */
+.adm-tab:focus-visible,
+.adm-toggle:focus-visible,
+.adm-action:focus-visible {
+  outline: 2px solid rgba(10, 132, 255, 0.75);
+  outline-offset: 2px;
+}
+
+/* ---------- Узкие экраны (320–360px) ---------- */
+@media (max-width: 360px) {
+  .adm-order { padding: 12px 12px 11px; border-radius: 22px; }
+  .adm-product { padding: 12px 12px 13px; }
+  .adm-customer { padding: 9px 10px; }
+  .adm-tab { padding: 7px 8px; font-size: 12.5px; gap: 5px; }
+  .adm-input { padding: 8px 9px; }
+  .adm-action { padding: 10px 10px; }
+}
+

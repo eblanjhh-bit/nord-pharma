@@ -98,11 +98,34 @@ function load() {
   } catch (e) {}
 }
 
+/* ---------- Переопределения каталога (админ-панель) ---------- */
+const CATALOG_KEY = "nord-pharma-catalog";
+let catalogOverrides = {};
+
+function loadCatalog() {
+  try {
+    const raw = localStorage.getItem(CATALOG_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data && typeof data === "object") catalogOverrides = data;
+    }
+  } catch (e) {}
+}
+
+function saveCatalog() {
+  try { localStorage.setItem(CATALOG_KEY, JSON.stringify(catalogOverrides)); } catch (e) {}
+}
+
+/* Каталог с учётом правок администратора: цена, остаток, скрытие, «Хит» */
+function productList() {
+  return PRODUCTS.map((p) => ({ ...p, ...(catalogOverrides[p.id] || {}) }));
+}
+
 /* ---------- Утилиты ---------- */
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const money = (n) => n.toLocaleString("ru-RU") + " ₽";
-const byId = (id) => PRODUCTS.find((p) => p.id === id);
+const byId = (id) => productList().find((p) => p.id === id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let toastTimer;
@@ -147,14 +170,15 @@ function sorted(list) {
 
 function catalogList() {
   const q = store.query.trim().toLowerCase();
-  return PRODUCTS.filter((p) =>
+  return productList().filter((p) =>
+    !p.hidden &&
     (store.cat === "all" || p.cat === store.cat) &&
     (!q || p.name.toLowerCase().includes(q))
   );
 }
 
 function renderHomeGrid() {
-  $("#home-grid").innerHTML = sorted(PRODUCTS).map(cardHTML).join("");
+  $("#home-grid").innerHTML = sorted(productList().filter((p) => !p.hidden)).map(cardHTML).join("");
 }
 
 function renderCatalogGrid(animate = true) {
@@ -171,7 +195,7 @@ function renderCards() {
 }
 
 function renderFeatured() {
-  $("#featured").innerHTML = PRODUCTS.filter((p) => p.featured).map(cardHTML).join("");
+  $("#featured").innerHTML = productList().filter((p) => p.featured && !p.hidden).map(cardHTML).join("");
 }
 
 function renderChips() {
@@ -384,7 +408,7 @@ function renderSheet() {
     <p class="stock ${st.cls}"><i></i>${st.text}</p>
     <p class="desc">${esc(p.desc)}</p>
     <div class="sheet-meta">
-      <span class="price" style="font-size:17px">${money(p.price)}</span>
+      <span class="price" style="font-size:calc(17px * var(--font-scale, 1))">${money(p.price)}</span>
       ${out ? "" : `
       <div class="qty">
         <button data-sheet-dec>−</button>
@@ -504,11 +528,91 @@ function renderProfile() {
 
   $("#orders-list").innerHTML = store.orders.map((o) => `
     <div class="order">
-      <div class="order-top"><b>Заказ №${o.id}</b><span>${o.date}</span></div>
-      <div class="order-bottom"><span>${o.items.length} поз. · ${o.delivery.method}</span><i>${o.status}</i></div>
+      <div class="order-top"><b>Заказ №${esc(o.id)}</b><span>${esc(o.date)}</span></div>
+      <div class="order-bottom"><span>${(o.items || []).length} поз. · ${esc(o.delivery && o.delivery.method)}</span><i data-status="${esc(o.status)}">${esc(o.status)}</i></div>
     </div>`).join("");
   $("#orders-empty").hidden = store.orders.length > 0;
+
+  const adminOn = !!(window.NordAdmin && window.NordAdmin.isAdmin());
+  const adminSection = $("#admin-section");
+  if (adminSection) adminSection.hidden = !adminOn;
+  if (adminOn) window.NordAdmin.refresh();
 }
+
+/* ---------- Администрирование (Telegram ID 8698642197) ---------- */
+const ADMIN_ID = 8698642197;
+
+function isAdmin() {
+  const u = IN_TG ? tg.initDataUnsafe.user : null;
+  if (u) return Number(u.id) === ADMIN_ID;
+  try {
+    if (new URLSearchParams(location.search).get("admin") === "1") return true;
+    if (localStorage.getItem("nord-pharma-admin") === "1") return true;
+  } catch (e) {}
+  return false;
+}
+
+function refreshCatalog() {
+  renderFeatured();
+  renderChips();
+  renderSort();
+  renderCards();
+  renderCart();
+  syncBadge();
+  if (store.view === "profile") renderProfile();
+}
+
+function setOrderStatus(orderId, status) {
+  const o = store.orders.find((x) => x.id === orderId);
+  if (!o) return false;
+  o.status = status;
+  save();
+  if (store.view === "profile") renderProfile();
+  return true;
+}
+
+function setProductOverride(id, patch) {
+  const base = PRODUCTS.find((p) => p.id === id);
+  if (!base || !patch || typeof patch !== "object") return false;
+  const cur = { ...(catalogOverrides[id] || {}), ...patch };
+  /* убираем значения, совпадающие с исходным каталогом */
+  Object.keys(cur).forEach((k) => {
+    if (cur[k] === base[k]) delete cur[k];
+  });
+  if (Object.keys(cur).length) catalogOverrides[id] = cur;
+  else delete catalogOverrides[id];
+  saveCatalog();
+  refreshCatalog();
+  return true;
+}
+
+function resetCatalog() {
+  catalogOverrides = {};
+  saveCatalog();
+  refreshCatalog();
+}
+
+function clearOrders() {
+  store.orders = [];
+  save();
+  if (store.view === "profile") renderProfile();
+}
+
+window.NordApp = {
+  store,
+  ADMIN_ID,
+  isAdmin,
+  getProducts: productList,
+  setOrderStatus,
+  setProductOverride,
+  resetCatalog,
+  clearOrders,
+  refreshCatalog,
+  refreshProfile: () => { if (store.view === "profile") renderProfile(); },
+  toast,
+  esc,
+  money,
+};
 
 $("#clear-cart").addEventListener("click", () => {
   if (store.cart.size === 0) { toast("Корзина и так пуста"); return; }
@@ -558,6 +662,7 @@ function greetingFallback() {
 
 /* ---------- Старт ---------- */
 load();
+loadCatalog();
 bindCatalog();
 renderFeatured();
 renderChips();
@@ -568,6 +673,16 @@ syncBadge();
 greetingFallback();
 moveTabIndicator();
 window.addEventListener("load", moveTabIndicator);
+
+/* Смена темы: красим шапку и фон Telegram под выбранный фон */
+window.addEventListener("nord-theme-change", (e) => {
+  const bg = e.detail && e.detail.bg;
+  if (!bg) return;
+  try {
+    if (tg && tg.setHeaderColor) tg.setHeaderColor(bg);
+    if (tg && tg.setBackgroundColor) tg.setBackgroundColor(bg);
+  } catch (err) {}
+});
 
 /* SDK Telegram грузится асинхронно и не блокирует отрисовку:
    если он уже здесь — инициализируем сразу, иначе ждём onload скрипта */

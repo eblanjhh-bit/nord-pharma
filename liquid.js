@@ -4,10 +4,28 @@
    сильный у края и плавно тает к контенту. Без узких полосок
    (Chromium растеризует их блоками) и без SVG url() в
    backdrop-filter (в Chromium он ломает размытие целиком).
+   Сила блюра масштабируется настройкой «Сила стекла» (--pb-scale).
    ============================================================ */
 
 (function () {
   "use strict";
+
+  function pbScale() {
+    try {
+      const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pb-scale"));
+      return Number.isFinite(v) && v >= 0 ? v : 1;
+    } catch (e) {
+      return 1;
+    }
+  }
+
+  function paintLayer(el) {
+    const base = parseFloat(el.dataset.blur) || 0;
+    const px = Math.round(base * pbScale() * 10) / 10;
+    const bf = `blur(${px}px) saturate(var(--glass-sat, 1.8))`;
+    el.style.backdropFilter = bf;
+    el.style.webkitBackdropFilter = bf;
+  }
 
   function addLayer(container, opts) {
     const s = document.createElement("i");
@@ -16,12 +34,15 @@
     const mask = opts.dir === "top"
       ? `linear-gradient(to bottom, #000 0%, #000 ${solid}%, transparent ${fade}%)`
       : `linear-gradient(to top, #000 0%, #000 ${solid}%, transparent ${fade}%)`;
-    const bf = `blur(${opts.blur}px) saturate(1.8)`;
-    s.style.backdropFilter = bf;
-    s.style.webkitBackdropFilter = bf;
+    s.dataset.blur = String(opts.blur);
     s.style.maskImage = mask;
     s.style.webkitMaskImage = mask;
+    paintLayer(s);
     container.appendChild(s);
+  }
+
+  function repaintAll() {
+    document.querySelectorAll(".lg-pb > i, .lg-pb-bottom > i").forEach(paintLayer);
   }
 
   /* На телефонах — 2 слоя вместо 3: меньше backdrop-проходов при скролле */
@@ -56,6 +77,8 @@
       addLayer(bottom, { dir: "bottom", blur: 22, solid: 0.35, fade: 0.80 });
       addLayer(bottom, { dir: "bottom", blur: 36, solid: 0.12, fade: 0.55 });
     }
+
+    window.addEventListener("nord-theme-change", repaintAll);
   }
 
   if (document.readyState === "loading") {

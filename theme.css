@@ -1,0 +1,318 @@
+/* ============================================================
+   NORD PHARMA — панель оформления: пресеты, акцент, фон, эффекты.
+   Только UI настроек. Без размытия подложки — не грузим GPU на телефонах.
+   Значения переменных (--bg, --accent, --glow, --r-*, --font-scale,
+   --grain-opacity, data-motion, data-density) выставляет theme.js.
+   ============================================================ */
+
+.theme-panel {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Группы ---------- */
+.theme-group { padding: 14px 0; }
+.theme-group:first-child { padding-top: 2px; }
+.theme-group + .theme-group { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.theme-group-title {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* ---------- Пресеты ---------- */
+.theme-presets {
+  display: flex;
+  gap: 4px;
+  margin: 0 -4px -6px;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.theme-presets::-webkit-scrollbar { display: none; }
+
+.theme-preset {
+  flex: 1 1 0;
+  min-width: 48px;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 0 6px;
+  border-radius: var(--r-sm, 13px);
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease, ease);
+}
+.theme-preset:active { transform: scale(0.96); }
+.theme-preset.active {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 0 0 1.5px var(--accent),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.theme-preset-dot {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.theme-preset-name {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.theme-preset.active .theme-preset-name { color: var(--fg); font-weight: 600; }
+
+/* ---------- Свотчи цвета ---------- */
+.theme-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.theme-swatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--sw, #8a8f98);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s var(--ease, ease), box-shadow 0.2s;
+}
+.theme-swatch:active { transform: scale(0.92); }
+.theme-swatch.active {
+  box-shadow:
+    0 0 0 2px var(--bg, #05070a),
+    0 0 0 4px rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Свой цвет: нативный input[type=color] в виде круглого свотча */
+.theme-color-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.theme-color {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s var(--ease, ease), box-shadow 0.2s;
+}
+.theme-color::-webkit-color-swatch-wrapper { padding: 0; }
+.theme-color::-webkit-color-swatch { border: none; border-radius: 50%; }
+.theme-color::-moz-color-swatch { border: none; border-radius: 50%; }
+.theme-color:active { transform: scale(0.92); }
+.theme-color.active {
+  box-shadow:
+    0 0 0 2px var(--bg, #05070a),
+    0 0 0 4px rgba(255, 255, 255, 0.88);
+}
+.theme-color-label {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.theme-color-wrap.active .theme-color-label { color: var(--fg); }
+
+/* ---------- Ползунки ---------- */
+.theme-range-row { padding: 2px 0 0; }
+.theme-range-row + .theme-range-row { margin-top: 8px; }
+
+.theme-range-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.theme-range-head label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.theme-range-head output {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 38px; /* зона нажатия */
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  outline: none;
+}
+.theme-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+.theme-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px; /* (4 - 22) / 2 */
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s var(--ease, ease);
+}
+.theme-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.theme-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.theme-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+.theme-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb, 10, 132, 255), 0.35), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.theme-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb, 10, 132, 255), 0.35), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Переключатели ---------- */
+.theme-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.theme-switch-row + .theme-switch-row { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.theme-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.theme-switch::before { content: ""; position: absolute; inset: -8px -4px; } /* зона нажатия 54x44 */
+.theme-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  transition: transform 0.28s var(--spring, cubic-bezier(0.34, 1.35, 0.64, 1));
+}
+.theme-switch[aria-checked="true"] {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 14px rgba(var(--accent-rgb, 10, 132, 255), 0.35);
+}
+.theme-switch[aria-checked="true"]::after {
+  transform: translateX(19px);
+  background: var(--accent-ink, #fff);
+}
+
+/* ---------- Сброс ---------- */
+.theme-reset {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--r-md, 18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transition: background 0.2s, transform 0.15s var(--ease, ease);
+}
+.theme-reset:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Фокус с клавиатуры ---------- */
+.theme-preset:focus-visible,
+.theme-swatch:focus-visible,
+.theme-color:focus-visible,
+.theme-switch:focus-visible,
+.theme-reset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Узкие телефоны ---------- */
+@media (max-width: 360px) {
+  .theme-panel { padding: 14px 14px; }
+  .theme-swatches { gap: 8px; }
+}
