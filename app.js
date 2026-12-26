@@ -3,8 +3,8 @@
    ============================================================ */
 
 /* ---------- Telegram ---------- */
-const tg = window.Telegram?.WebApp;
-const IN_TG = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+let tg = window.Telegram?.WebApp;
+let IN_TG = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
 
 function haptic(style = "light") {
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(style); } catch (e) {}
@@ -124,7 +124,7 @@ function stockInfo(p) {
 function cardHTML(p, i) {
   const st = stockInfo(p);
   return `
-    <article class="card ${st.cls === "none" ? "out" : ""}" style="--i:${i}" data-id="${p.id}">
+    <article class="card ${st.cls === "none" ? "out" : ""}" style="--i:${Math.min(i, 7)}" data-id="${p.id}">
       <h3>${esc(p.name)}</h3>
       <p class="spec">${esc(p.spec)}</p>
       <div class="stock ${st.cls}"><i></i>${st.text}</div>
@@ -153,11 +153,21 @@ function catalogList() {
   );
 }
 
-function renderCards() {
-  const list = sorted(catalogList());
+function renderHomeGrid() {
   $("#home-grid").innerHTML = sorted(PRODUCTS).map(cardHTML).join("");
-  $("#catalog-grid").innerHTML = list.map(cardHTML).join("");
+}
+
+function renderCatalogGrid(animate = true) {
+  const list = sorted(catalogList());
+  const grid = $("#catalog-grid");
+  grid.classList.toggle("instant", !animate);
+  grid.innerHTML = list.map(cardHTML).join("");
   $("#catalog-empty").hidden = list.length > 0;
+}
+
+function renderCards() {
+  renderHomeGrid();
+  renderCatalogGrid();
 }
 
 function renderFeatured() {
@@ -185,6 +195,7 @@ function openView(name) {
   $$(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   moveTabIndicator();
   if (name === "cart") renderCart();
+  if (name === "checkout") renderCheckout();
   if (name === "profile") renderProfile();
   window.scrollTo({ top: 0 });
   updateBackButton();
@@ -201,7 +212,10 @@ function moveTabIndicator() {
   ind.style.width = ar.width + "px";
   ind.style.transform = "translateX(" + (ar.left - br.left) + "px)";
 }
-window.addEventListener("resize", moveTabIndicator);
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(moveTabIndicator._raf);
+  moveTabIndicator._raf = requestAnimationFrame(moveTabIndicator);
+});
 
 document.querySelector(".tabbar").addEventListener("click", (e) => {
   const t = e.target.closest(".tab");
@@ -223,7 +237,7 @@ function bindCatalog() {
     store.cat = b.dataset.cat;
     haptic("light");
     renderChips();
-    renderCards();
+    renderCatalogGrid();
   });
 
   $("#sort").addEventListener("click", (e) => {
@@ -232,21 +246,25 @@ function bindCatalog() {
     store.sort = b.dataset.sort;
     haptic("light");
     renderSort();
-    renderCards();
+    renderHomeGrid();
+    renderCatalogGrid();
   });
 
+  let searchTimer;
   $("#search").addEventListener("input", (e) => {
     store.query = e.target.value;
     $("#search-clear").hidden = !store.query;
-    renderCards();
     if (store.query && store.view === "home") openView("catalog");
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderCatalogGrid(false), 90);
   });
 
   $("#search-clear").addEventListener("click", () => {
     store.query = "";
     $("#search").value = "";
     $("#search-clear").hidden = true;
-    renderCards();
+    clearTimeout(searchTimer);
+    renderCatalogGrid(false);
     $("#search").focus();
   });
 
@@ -394,6 +412,20 @@ document.addEventListener("click", (e) => {
 });
 
 /* ---------- Оформление ---------- */
+function renderCheckout() {
+  const items = cartItems();
+  $("#co-items").innerHTML = items.map((p) => `
+    <div class="co-item"><span>${esc(p.name)} · ${p.qty} шт.</span><b>${money(p.sum)}</b></div>`).join("");
+  $("#co-total").textContent = money(cartTotal() + DELIVERY[store.delivery].price);
+}
+
+$("#to-checkout").addEventListener("click", () => {
+  if (store.cart.size === 0) { toast("Корзина пуста"); return; }
+  haptic("light");
+  renderCheckout();
+  openView("checkout");
+});
+
 $("#delivery-options").addEventListener("click", (e) => {
   const b = e.target.closest(".option");
   if (!b) return;
@@ -402,6 +434,7 @@ $("#delivery-options").addEventListener("click", (e) => {
   $$("#delivery-options .option").forEach((o) => o.classList.toggle("active", o === b));
   $("#address-field").hidden = store.delivery !== "courier";
   if (store.view === "cart") renderCart();
+  if (store.view === "checkout") renderCheckout();
 });
 
 function setFieldError(input, on) {
@@ -494,19 +527,25 @@ function updateBackButton(sheetOpen) {
   else tg.BackButton.hide();
 }
 
-if (tg) {
+function initTelegram() {
+  if (!window.Telegram || !window.Telegram.WebApp) return;
+  tg = window.Telegram.WebApp;
+  IN_TG = !!(tg.initDataUnsafe && tg.initDataUnsafe.user);
   try {
     tg.ready();
     tg.expand();
     tg.setHeaderColor("#05070a");
     tg.setBackgroundColor("#05070a");
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    else if ("isVerticalSwipesEnabled" in tg) tg.isVerticalSwipesEnabled = false;
     if (tg.BackButton) tg.BackButton.onClick(closeSheet);
     const u = tg.initDataUnsafe.user;
     if (u) {
       $("#greeting").textContent = "Здравствуйте, " + u.first_name;
     }
   } catch (e) {}
+  if (store.view === "profile") renderProfile();
+  updateBackButton();
 }
 
 /* Приветствие по времени, если Telegram недоступен */
@@ -529,5 +568,13 @@ syncBadge();
 greetingFallback();
 moveTabIndicator();
 window.addEventListener("load", moveTabIndicator);
+
+/* SDK Telegram грузится асинхронно и не блокирует отрисовку:
+   если он уже здесь — инициализируем сразу, иначе ждём onload скрипта */
+if (window.Telegram && window.Telegram.WebApp) initTelegram();
+else {
+  window.addEventListener("tg-ready", initTelegram);
+  window.addEventListener("load", initTelegram);
+}
 
 

@@ -24,6 +24,9 @@
     container.appendChild(s);
   }
 
+  /* На телефонах — 2 слоя вместо 3: меньше backdrop-проходов при скролле */
+  const compact = window.matchMedia("(max-width: 760px)").matches;
+
   function installEdgeBlur() {
     const bar = document.querySelector(".topbar");
     if (bar) {
@@ -31,18 +34,28 @@
       wrap.className = "lg-pb";
       bar.insertBefore(wrap, bar.firstChild);
       /* сверху сильно, книзу плавно тает */
-      addLayer(wrap, { dir: "top", blur: 8,  solid: 0.85, fade: 1.00 });
-      addLayer(wrap, { dir: "top", blur: 20, solid: 0.60, fade: 0.95 });
-      addLayer(wrap, { dir: "top", blur: 40, solid: 0.35, fade: 0.80 });
+      if (compact) {
+        addLayer(wrap, { dir: "top", blur: 10, solid: 0.80, fade: 1.00 });
+        addLayer(wrap, { dir: "top", blur: 34, solid: 0.45, fade: 0.92 });
+      } else {
+        addLayer(wrap, { dir: "top", blur: 8,  solid: 0.85, fade: 1.00 });
+        addLayer(wrap, { dir: "top", blur: 20, solid: 0.60, fade: 0.95 });
+        addLayer(wrap, { dir: "top", blur: 40, solid: 0.35, fade: 0.80 });
+      }
     }
 
     const bottom = document.createElement("div");
     bottom.className = "lg-pb-bottom";
     document.body.appendChild(bottom);
     /* снизу сильно, кверху плавно тает */
-    addLayer(bottom, { dir: "bottom", blur: 8,  solid: 0.70, fade: 1.00 });
-    addLayer(bottom, { dir: "bottom", blur: 22, solid: 0.35, fade: 0.80 });
-    addLayer(bottom, { dir: "bottom", blur: 36, solid: 0.12, fade: 0.55 });
+    if (compact) {
+      addLayer(bottom, { dir: "bottom", blur: 10, solid: 0.65, fade: 1.00 });
+      addLayer(bottom, { dir: "bottom", blur: 28, solid: 0.25, fade: 0.72 });
+    } else {
+      addLayer(bottom, { dir: "bottom", blur: 8,  solid: 0.70, fade: 1.00 });
+      addLayer(bottom, { dir: "bottom", blur: 22, solid: 0.35, fade: 0.80 });
+      addLayer(bottom, { dir: "bottom", blur: 36, solid: 0.12, fade: 0.55 });
+    }
   }
 
   if (document.readyState === "loading") {

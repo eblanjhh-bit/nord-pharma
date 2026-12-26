@@ -3,6 +3,7 @@
    Рефракция: liquid.js (SVG displacement по SDF).
    ============================================================ */
 :root {
+  color-scheme: dark;
   --bg: #05070a;
 
   /* стекло */
@@ -40,7 +41,12 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html { height: 100%; }
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
 
 body {
   font-family: -apple-system, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
@@ -55,7 +61,13 @@ body {
   padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 28px);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+input, textarea { -webkit-user-select: text; user-select: text; }
+button, a, input, .card, .option, .chip, .tab { touch-action: manipulation; }
 
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; letter-spacing: inherit; }
 input { font: inherit; letter-spacing: inherit; color: var(--fg); }
@@ -113,31 +125,29 @@ body::after {
   content: "";
   position: absolute;
   border-radius: 50%;
-  filter: blur(90px);
   will-change: transform;
+  transform: translateZ(0);
 }
 .ambient::before {
   width: 70vmax; height: 70vmax;
   top: -26vmax; left: -18vmax;
-  background: radial-gradient(circle at 35% 35%, rgba(10, 132, 255, 0.30), transparent 62%);
+  background: radial-gradient(circle at 35% 35%, rgba(10, 132, 255, 0.30), rgba(10, 132, 255, 0.11) 34%, transparent 68%);
   animation: drift1 26s ease-in-out infinite alternate;
 }
 .ambient::after {
   width: 62vmax; height: 62vmax;
   bottom: -22vmax; right: -16vmax;
-  background: radial-gradient(circle at 55% 45%, rgba(255, 159, 10, 0.16), transparent 62%);
+  background: radial-gradient(circle at 55% 45%, rgba(255, 159, 10, 0.16), rgba(255, 159, 10, 0.06) 36%, transparent 68%);
   animation: drift2 32s ease-in-out infinite alternate;
 }
 @keyframes drift1 { to { transform: translate(9vmax, 7vmax) scale(1.12); } }
 @keyframes drift2 { to { transform: translate(-8vmax, -9vmax) scale(1.08); } }
 
-/* ---------- Общий материал стекла ---------- */
-.card, .panel, .cart-item, .empty, .list, .order, .profile-card, .option,
-.btn.ghost, .avatar, .sort, .chip, .plus, .qty button, .search input,
-.tabbar, .sheet, .toast {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
-}
+/* ---------- Стекло ----------
+   backdrop-filter оставлен только у плавающих слоёв (таб-бар, шторка,
+   тост, слои прогрессивного блюра). Карточки, чипы, кнопки и поля лежат
+   на статичном фоне — им blur не нужен, а на телефонах это главный
+   расход GPU при скролле. */
 
 /* ---------- Шапка ---------- */
 .topbar {
@@ -157,7 +167,7 @@ body::after {
 .search input {
   flex: 1;
   padding: 11px 16px;
-  font-size: 14.5px;
+  font-size: 16px; /* 16px — чтобы iOS не зумил страницу при фокусе */
   background: rgba(255, 255, 255, 0.06);
   border: 0.5px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
@@ -183,10 +193,11 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 .view-head + .view-head { margin-top: 26px; }
 
 /* ---------- Категории ---------- */
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 12px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 1px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex-shrink: 0;
+  min-height: 38px;
   padding: 9px 16px;
   font-size: 13px;
   font-weight: 500;
@@ -214,6 +225,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   margin: 0 1px 16px;
   max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
@@ -227,7 +239,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   font-size: 12px;
   font-weight: 500;
   color: var(--faint);
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: 999px;
   transition: color 0.2s, background 0.25s, box-shadow 0.25s;
 }
@@ -254,9 +266,10 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
     inset 0 0 0 0.5px var(--edge);
   transition: transform 0.2s var(--ease), background 0.25s;
-  animation: rise 0.45s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
+  animation: rise 0.34s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
 }
+.grid.instant .card { animation: none; }
 .card:active { transform: scale(0.965); background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05)); }
 .card.out { opacity: 0.5; }
 
@@ -278,7 +291,8 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 .stock.none i { background: var(--out); box-shadow: 0 0 6px rgba(255, 69, 58, 0.7); }
 
 .plus {
-  width: 32px; height: 32px; flex-shrink: 0;
+  position: relative;
+  width: 36px; height: 36px; flex-shrink: 0;
   display: grid; place-items: center;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.09);
@@ -286,9 +300,11 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s var(--ease), background 0.2s;
 }
+.plus::after { content: ""; position: absolute; inset: -6px; } /* зона нажатия 48px */
 .plus:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.18); }
-.plus svg { width: 14px; height: 14px; stroke: var(--fg); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+.plus svg { width: 15px; height: 15px; stroke: var(--fg); stroke-width: 2.2; fill: none; stroke-linecap: round; }
 .plus:disabled { opacity: 0.3; }
+.plus:disabled::after { display: none; }
 
 /* Горизонтальная лента рекомендаций */
 .rail {
@@ -297,6 +313,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   margin: 0 -16px;
   padding: 2px 16px 10px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
 }
 .rail::-webkit-scrollbar { display: none; }
@@ -362,8 +379,9 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 
 .qty { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .qty button {
-  width: 30px; height: 30px;
-  font-size: 16px;
+  position: relative;
+  width: 34px; height: 34px;
+  font-size: 17px;
   color: var(--dim);
   background: rgba(255, 255, 255, 0.07);
   border: 0.5px solid rgba(255, 255, 255, 0.11);
@@ -371,6 +389,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
   transition: background 0.15s, transform 0.12s var(--ease);
 }
+.qty button::after { content: ""; position: absolute; inset: -5px; } /* зона нажатия 44px */
 .qty button:active { background: rgba(255, 255, 255, 0.16); color: var(--fg); transform: scale(0.92); }
 .qty b { min-width: 28px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -401,7 +420,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 .field span, .field-label { font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
 .field input {
   padding: 12px 15px;
-  font-size: 15px;
+  font-size: 16px; /* 16px — без авто-зума на iOS */
   background: rgba(255, 255, 255, 0.055);
   border: 0.5px solid rgba(255, 255, 255, 0.11);
   border-radius: 14px;
@@ -530,6 +549,9 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
   transition: transform 0.42s var(--ease);
   max-height: 86dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 .sheet.on { transform: none; }
 .grabber {
@@ -581,6 +603,7 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
     0 4px 14px rgba(0, 0, 0, 0.35);
   transition: transform 0.42s var(--spring), width 0.42s var(--spring);
+  will-change: transform, width;
   pointer-events: none;
   z-index: 0;
 }
@@ -649,4 +672,39 @@ main { padding: 18px 16px 8px; max-width: 680px; margin: 0 auto; }
 @media (min-width: 760px) {
   .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
   main { padding-top: 24px; }
+}
+
+/* ---------- Узкие телефоны (iPhone SE, Android 360px) ---------- */
+@media (max-width: 360px) {
+  .topbar { padding-left: 14px; padding-right: 14px; }
+  .brand-name { font-size: 14px; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 10px; letter-spacing: 0.2em; }
+  main { padding: 14px 14px 8px; }
+  .grid { gap: 10px; }
+  .card { padding: 14px 13px 12px; border-radius: 22px; }
+  .card h3 { font-size: 14px; }
+  .card .spec { font-size: 11.5px; }
+  .price { font-size: 15px; }
+  .stock { font-size: 11px; }
+  .rail { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
+  .rail .card { min-width: 150px; max-width: 150px; }
+  .tabbar { width: calc(100% - 16px); }
+  .tab { font-size: 10px; }
+  .sheet { padding-left: 18px; padding-right: 18px; }
+  .form, .summary { padding: 16px; }
+}
+
+/* ---------- Телефон в альбомной ориентации ---------- */
+@media (orientation: landscape) and (max-height: 480px) {
+  .topbar { padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
+  .brand { margin-bottom: 6px; }
+  .sheet { max-height: 92dvh; }
+}
+
+/* ---------- Старые WebView без backdrop-filter ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tabbar { background: rgba(22, 26, 33, 0.94); }
+  .sheet { background: rgba(20, 23, 29, 0.97); }
+  .toast { background: rgba(30, 34, 42, 0.96); }
+  .scrim { background: rgba(0, 0, 0, 0.62); }
 }
